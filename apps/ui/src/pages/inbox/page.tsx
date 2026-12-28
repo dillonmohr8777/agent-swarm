@@ -2,7 +2,15 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, useReducedMotion } from "motion/react";
-import { type ComponentProps, type ContextType, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ContextType,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSessionApprovalRequest } from "@/api/hooks/use-approval-requests";
 import {
   findInboxItem,
@@ -296,7 +304,8 @@ function InboxView({ userId, followsLink }: { userId: string; followsLink: boole
   const stack = selected && isStack(selected) ? selected : undefined;
   // All lines are checked at the start. What comes later is not.
   if (stack && !stack.lines.some(({ id }) => checks.has(id))) check(stack.lines, () => true);
-  useEffect(() => {
+  // Before the next key: a later effect would put this item back over the one that the key opened.
+  useLayoutEffect(() => {
     if (selected) setPicked({ seeds: selected.seeds, index, item: selected });
     // Nothing shows now: the item that left must not come back with its panel.
     else setPicked((before) => (before.item ? FIRST : before));
